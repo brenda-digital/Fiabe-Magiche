@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="it" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fiabe Magiche</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&amp;family=Nunito:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+html, body { height: 100%; margin: 0; }
+* { box-sizing: border-box; }
+
+.app-wrapper {
+  min-height: 100%;
+  width: 100%;
+  overflow-y: auto;
+  font-family: 'Nunito', sans-serif;
+}
+
+.font-display { font-family: 'Playfair Display', serif; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(3deg); }
+}
+@keyframes floatReverse {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(-3deg); }
+}
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes typewriter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes gentlePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+@keyframes shimmer {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.anim-float { animation: float 4s ease-in-out infinite; }
+.anim-float-rev { animation: floatReverse 5s ease-in-out infinite; }
+.anim-sparkle { animation: sparkle 2s ease-in-out infinite; }
+.anim-fadeUp { animation: fadeUp 0.7s ease-out forwards; }
+.anim-slideIn { animation: slideIn 0.5s ease-out forwards; }
+.anim-pulse { animation: gentlePulse 2s ease-in-out infinite; }
+
+.story-word {
+  display: inline-block;
+  opacity: 0;
+  animation: typewriter 0.04s ease forwards;
+}
+
+.choice-button {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+.choice-button:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+.choice-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+input:focus, select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.2);
+}
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="app-wrapper">
+   <!-- HOME SCREEN -->
+   <div id="screen-home" class="min-h-full w-full flex flex-col items-center justify-center relative overflow-hidden p-6" style="background: linear-gradient(135deg, #ff6b9d 0%, #c44569 50%, #f8b195 100%);">
+    <div class="absolute top-10 left-8 text-6xl anim-float opacity-70">
+     🧚
+    </div>
+    <div class="absolute top-32 right-12 text-4xl anim-float-rev opacity-60">
+     💝
+    </div>
+    <div class="absolute bottom-32 left-20 text-3xl anim-sparkle opacity-50">
+     ✨
+    </div>
+    <div class="absolute bottom-16 right-16 text-5xl anim-float opacity-40">
+     🌈
+    </div>
+    <div class="relative z-10 max-w-2xl text-center">
+     <h1 id="home-title" class="font-display text-6xl md:text-7xl font-bold text-white mb-6 anim-fadeUp" style="animation-delay: 0.1s;">Le Fiabe del Mio Bambino</h1>
+     <p id="welcome-message" class="text-xl md:text-2xl text-white mb-4 anim-fadeUp" style="animation-delay: 0.2s;">Crea favole magiche per il tuo bambino</p>
+     <p class="text-lg text-white mb-12 anim-fadeUp" style="animation-delay: 0.3s;">Dove il tuo piccolo è il vero protagonista</p><button id="home-create-btn" class="px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-lg rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all anim-fadeUp" style="animation-delay: 0.4s;"> ✨ Crea una Nuova Fiaba ✨ </button>
+     <div class="mt-16 flex justify-center gap-8 text-5xl anim-fadeUp" style="animation-delay: 0.5s;">
+      <span class="anim-pulse">👶</span> <span class="anim-pulse" style="animation-delay: 0.2s;">📖</span> <span class="anim-pulse" style="animation-delay: 0.4s;">🎪</span>
+     </div>
+    </div>
+   </div><!-- SETUP SCREEN - Nome e Tipo di Fiaba -->
+   <div id="screen-setup" class="hidden min-h-full w-full flex flex-col items-center justify-center p-6" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="absolute top-20 left-10 text-5xl anim-float opacity-40">
+     🌟
+    </div>
+    <div class="absolute bottom-20 right-10 text-4xl anim-sparkle opacity-50">
+     💫
+    </div>
+    <div class="relative z-10 max-w-xl w-full bg-white bg-opacity-10 backdrop-blur-md rounded-3xl p-8 md:p-12 shadow-2xl">
+     <h2 class="font-display text-4xl font-bold text-white mb-8 text-center">Prepara la Magia ✨</h2>
+     <div class="mb-8">
+      <label class="block text-white font-semibold mb-3 text-lg">Come si chiama il tuo bambino?</label> <input id="setup-child-name" type="text" placeholder="Es: Marco, Sofia, Giulia..." class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-pink-400 font-semibold">
+     </div>
+     <div class="mb-8">
+      <label class="block text-white font-semibold mb-4 text-lg">Che tipo di avventura vuoi?</label>
+      <div class="space-y-3">
+       <button class="story-type-btn w-full px-4 py-3 bg-white bg-opacity-20 hover:bg-opacity-40 text-white font-semibold rounded-lg transition-all border-2 border-white border-opacity-50" data-type="adventure"> 🗡️ Avventura Coraggiosa </button> <button class="story-type-btn w-full px-4 py-3 bg-white bg-opacity-20 hover:bg-opacity-40 text-white font-semibold rounded-lg transition-all border-2 border-white border-opacity-50" data-type="gentle"> 🌸 Fiaba Dolce e Magica </button> <button class="story-type-btn w-full px-4 py-3 bg-white bg-opacity-20 hover:bg-opacity-40 text-white font-semibold rounded-lg transition-all border-2 border-white border-opacity-50" data-type="discovery"> 🔍 Scoperta e Mistero </button> <button class="story-type-btn w-full px-4 py-3 bg-white bg-opacity-20 hover:bg-opacity-40 text-white font-semibold rounded-lg transition-all border-2 border-white border-opacity-50" data-type="fantasy"> 🧙 Regno della Fantasia </button>
+      </div>
+     </div>
+     <div id="setup-error" class="hidden mb-4 px-4 py-3 bg-red-500 bg-opacity-30 border border-red-400 rounded-lg text-white text-sm"></div><button id="setup-create-btn" class="w-full px-6 py-4 bg-gradient-to-r from-pink-400 to-purple-500 hover:from-pink-500 hover:to-purple-600 text-white font-bold text-lg rounded-lg shadow-lg transition-all"> Crea la Fiaba 🌟 </button> <button id="setup-back-btn" class="w-full mt-4 px-6 py-3 bg-white bg-opacity-20 hover:bg-opacity-30 text-white font-semibold rounded-lg transition-all"> Indietro </button>
+    </div>
+   </div><!-- STORY SCREEN -->
+   <div id="screen-story" class="hidden min-h-full w-full flex flex-col p-6" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+    <div class="absolute top-10 left-8 text-4xl anim-float opacity-30">
+     🌙
+    </div>
+    <div class="absolute bottom-20 right-10 text-3xl anim-sparkle opacity-40">
+     ✨
+    </div>
+    <div class="max-w-4xl mx-auto w-full flex-1 flex flex-col">
+     <div class="flex-1 flex flex-col justify-center">
+      <div class="bg-gradient-to-br from-purple-300 via-pink-200 to-purple-300 rounded-3xl p-8 md:p-12 shadow-2xl border-4 border-purple-400 border-opacity-50">
+       <div class="flex items-center gap-4 mb-6">
+        <span class="text-5xl">👶</span>
+        <h2 id="story-child-name" class="font-display text-3xl md:text-4xl font-bold text-purple-700"></h2>
+       </div>
+       <h3 id="story-title" class="font-display text-3xl md:text-4xl font-bold text-purple-800 mb-6"></h3>
+       <p id="story-text" class="text-lg md:text-xl text-purple-900 leading-relaxed mb-8 min-h-48 whitespace-pre-wrap"></p>
+       <div id="story-loading" class="hidden flex items-center justify-center gap-3">
+        <div class="w-3 h-3 bg-purple-500 rounded-full anim-pulse"></div>
+        <div class="w-3 h-3 bg-purple-500 rounded-full anim-pulse" style="animation-delay: 0.2s;"></div>
+        <div class="w-3 h-3 bg-purple-500 rounded-full anim-pulse" style="animation-delay: 0.4s;"></div>
+       </div>
+      </div>
+      <div id="choices-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8"></div>
+     </div>
+     <div class="flex justify-between items-center gap-4 mt-8">
+      <button id="story-back-btn" class="flex items-center gap-2 px-6 py-3 bg-purple-500 hover:bg-purple-600 text-white font-semibold rounded-lg transition-all"> <i data-lucide="arrow-left" style="width: 20px; height: 20px;"></i> Indietro </button>
+      <div class="flex gap-3">
+       <button id="story-prev-scene" class="p-3 bg-blue-500 hover:bg-blue-600 text-white rounded-full shadow-lg transition-all" title="Scena precedente"> <i data-lucide="chevron-left" style="width: 24px; height: 24px;"></i> </button> <button id="story-next-scene" class="p-3 bg-blue-500 hover:bg-blue-600 text-white rounded-full shadow-lg transition-all" title="Scena successiva"> <i data-lucide="chevron-right" style="width: 24px; height: 24px;"></i> </button>
+      </div><button id="story-home-btn" class="flex items-center gap-2 px-6 py-3 bg-pink-500 hover:bg-pink-600 text-white font-semibold rounded-lg transition-all mr-20"> <i data-lucide="home" style="width: 20px; height: 20px;"></i> Home </button>
+     </div>
+    </div>
+   </div><!-- COLLECTION SCREEN -->
+   <div id="screen-collection" class="hidden min-h-full w-full flex flex-col p-6" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+    <div class="max-w-6xl mx-auto w-full">
+     <h1 class="font-display text-4xl md:text-5xl font-bold text-purple-800 mb-2">📚 Le Fiabe Salvate</h1>
+     <p class="text-purple-700 text-lg mb-8">Tutte le storie create per i tuoi bambini</p>
+     <div id="collection-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8"></div>
+     <div id="collection-empty" class="text-center py-16">
+      <p class="text-4xl mb-4">📖</p>
+      <p class="text-purple-700 text-xl mb-6">Nessuna fiaba salvata ancora</p>
+      <p class="text-purple-600">Crea la tua prima storia magica!</p>
+     </div><button id="collection-home-btn" class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-semibold rounded-lg transition-all"> <i data-lucide="home" style="width: 20px; height: 20px;"></i> Home </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Story templates with child personalization
+    const storyTemplates = {
+      adventure: [
+        {
+          title: "{name} e la Spada Magica",
+          scenes: [
+            {
+              text: "{name} si ritrova improvvisamente in un regno incantato, circondato da montagne che toccano le nuvole e foreste che brillano di una luce verde smeraldo. Un grande castello di cristallo sorge al centro della valle, e dalle sue torri provengono raggi di luce dorata che illuminano il cielo. Un re con una corona tempestata di gemme si avvicina, il suo volto segnato dalla preoccupazione. 'Benvenuto, {name}! Soltanto tu puoi aiutarci. Un drago antico e terribile ha rubato la Spada Magica, l'unica arma che protegge il nostro regno dalle creature oscure che abitano le montagne del nord. Senza di essa, il nostro popolo è in pericolo. Sei disposto ad accettare questa missione eroica?'",
+              choices: [
+                { text: "Accettare coraggiosamente la missione", next: "adv_accept" },
+                { text: "Chiedere aiuto ai migliori guerrieri del regno", next: "adv_friends" }
+              ]
+            },
+            {
+              id: "adv_accept",
+              text: "{name} prende un profondo respiro e accetta la missione. Il re gli affida una mappa antica e una piccola amulet brillante che emana calore. {name} parte verso il nord, attraversando foreste misteriose dove gli alberi sussurrano antiche canzoni magiche e creature fantastiche lo osservano da dietro i rami. Lungo il percorso, incontra una fenice d'argento che lo guida attraverso le nebbie, e tre spiriti della foresta che gli donano doni magici: una pozione di coraggio, un mantello invisibile e una freccia di luce pura. Infine, dopo giorni di viaggio, arriva alla caverna del drago. L'ingresso è enorme, fiancheggiato da ossa giganti e circondato da fumo rosso. {name} sente il calore delle fiamme ancora prima di entrare, ma continua avanti con determinazione nel cuore.",
+              choices: [
+                { text: "Correre dentro e combattere il drago", next: "adv_battle" },
+                { text: "Entrare silenziosamente e parlare al drago", next: "adv_talk" }
+              ]
+            },
+            {
+              id: "adv_friends",
+              text: "{name} riunisce i più coraggiosi guerrieri del regno: una cavallerizza con i capelli rossi fuoco che cavalca un leone magico, un mago antico che controlla gli elementi, una principessa guerriera con un arco d'oro, e un cavaliere del castello con una armatura che brilla come il sole. Insieme formano una squadra incredibile, legati da un'amicizia fortissima. Il re li benedice con un incantesimo di protezione e il loro gruppo parte verso nord. Durante il viaggio, affrontano tempeste magiche, attraversano ponti di cristallo sospesi nel vuoto, e combattono creature minori del drago. Ma ogni sfida li rende più forti e l'amicizia tra loro cresce. Quando finalmente raggiungono la caverna del drago, {name} sa che con questi compagni straordinari, niente è impossibile.",
+              choices: [
+                { text: "Attaccare insieme in una battaglia epica", next: "adv_team_attack" },
+                { text: "Usare la magia combinata dei quattro elementi", next: "adv_magic" }
+              ]
+            },
+            {
+              id: "adv_battle",
+              text: "{name} entra nella caverna con la spada alzata, il cuore che batte come un tamburo di guerra. Il drago, una creatura gigantesca con scaglie scintillanti come diamanti neri, si sveglia dal suo sonno secolare. Un rugito terribile fa tremare tutta la caverna. {name} e il drago combattono in una lotta epica, saltando tra le fiamme e gli ultimi tesori della caverna. Il drago soffia fuoco infernale, ma {name} usa il mantello invisibile per schivare e attaccare. Con l'amuleto che brilla sul suo petto, {name} trova la forza sovrumana e infine colpisce il drago un colpo preciso ma non letale. Il drago cade a terra, ferito ma non morto. Quando si alza, guarda {name} negli occhi con una nuova comprensione. Dice con una voce profonda come il tuono: 'Finalmente... qualcuno degno di sfidare il Guardiano Antico. Sei veramente coraggioso, giovane {name}.' E così il drago, che in realtà proteggeva il regno dalle ombre, decide di diventare il migliore amico e guardiano eterno di {name}.",
+              choices: []
+            },
+            {
+              id: "adv_talk",
+              text: "{name} entra silenziosamente nella caverna, mettendosi il mantello invisibile. Quando arriva di fronte al drago, si toglie il mantello e parla con una voce ferma ma gentile. 'Grande drago, vengo non per combattere, ma per comprendere.' Il drago si sorprende e, in quel momento di sorpresa, {name} vede le lacrime negli occhi del mostro. Il drago confida a {name} che la Spada Magica è stata usata in passato per compiere terribili azioni, e lui l'ha rubata per proteggerla e il mondo dal suo potere. {name}, con gentilezza e comprensione infinita, convince il drago che il regno è cambiato e che ora la spada sarà usata solo per il bene. Il drago, tocco da tanta saggezza in un cuore così giovane, consegna la spada e diventa un eroe leggendario, protettore del patto tra il regno e il mondo magico.",
+              choices: []
+            },
+            {
+              id: "adv_team_attack",
+              text: "La squadra di {name} attacca il drago in un coordinamento perfetto. Il cavaliere distrae il mostro con scudi magici, la principessa scaglia frecce di luce dai cieli, il mago crea muri di ghiaccio per proteggerli dalle fiamme, la cavallerizza l'attacca da dietro con il suo leone magico, e {name} - il cuore del gruppo - guida l'ultimo e decisivo attacco. Una battaglia straordinaria, piena di magia e coraggio, si svolge nella caverna. Alla fine, il drago viene sconfitto non dalla forza bruta, ma dall'unità e dall'amore che la squadra prova l'uno per l'altro. La Spada Magica viene recuperata e il regno è salvo. {name} ritorna da eroe e viene acclamato come il più grande condottiero di tutti i tempi, colui che ha insegnato al regno il valore dell'amicizia e dell'unità.",
+              choices: []
+            },
+            {
+              id: "adv_magic",
+              text: "{name} e i suoi quattro compagni si uniscono in un cerchio magico attorno alla caverna. {name} scopre di avere un dono straordinario - può armonizzare i poteri dei quattro elementi. Il mago invoca la Terra, la principessa l'Aria, il cavaliere l'Acqua, la cavallerizza il Fuoco, e tutti questi elementi si concentrano in {name}. Un incantesimo meraviglioso, il più potente mai lanciato nel regno, illumina il cielo di colori impossibili. Il drago, colpito da questa magia pura e consapevole che deriva dall'amore tra i cinque, si trasforma. Le sue scaglie nere diventano d'oro, il suo cuore si rammorbidisce e il suo spirito torna a brillare. Il drago non è più una creatura della distruzione, ma un guardiano della magia stessa. Il regno viene salvato e {name} diventa una leggenda, il mago che ha trasformato il caos in armonia.",
+              choices: []
+            }
+          ]
+        },
+        {
+          title: "{name} e il Cristallo Perduto",
+          scenes: [
+            {
+              text: "Un giorno meraviglioso, {name} scopre una mappa antica sepolto nel giardino di casa. La mappa parla di un Cristallo Perduto, una gemma leggendaria che contiene tutti i segreti della magia del mondo. Un vecchio stregone appare in un lampo di luce e dice a {name}: 'Sei l'unico che può trovare il Cristallo, perché il tuo cuore è puro. Tre strade ti attendono: una attraverso la Foresta Nera dove abitano i draghi benevoli, una attraverso il Deserto d'Oro dove vivono i geni antichi, e una attraverso il Mare Incantato dove regnano le regine delle onde. Quale scegli?'",
+              choices: [
+                { text: "Entrare nella Foresta Nera", next: "crys_forest" },
+                { text: "Attraversare il Deserto d'Oro", next: "crys_desert" },
+                { text: "Navigare il Mare Incantato", next: "crys_ocean" }
+              ]
+            },
+            {
+              id: "crys_forest",
+              text: "{name} entra nella Foresta Nera, dove gli alberi sono alti come torri di castello e brillano di rugiada notturna. Incontra tre draghi benevoli - uno rosso fiamma, uno blu ghiaccio, uno verde come la primavera. Ognuno offre un test diverso: il drago rosso chiede a {name} di cantare la canzone più bella, il drago blu chiede di risolvere un antico enigma della luna, il drago verde chiede di piantare un fiore che cambierà il mondo. {name} supera ogni prova con il cuore puro.",
+              choices: [
+                { text: "I draghi guidano {name} al Cristallo", next: "crys_end_forest" }
+              ]
+            },
+            {
+              id: "crys_desert",
+              text: "{name} cammina nel Deserto d'Oro sotto un sole che non brucia. Le sabbie brillano di oro puro e dall'aria emerge il grande Genio del Deserto, una creatura di luce e fuoco. Offre a {name} tre doni straordinari: la saggezza di mille anni, il coraggio di mille eroi, o la gentilezza di mille cuori. {name} sceglie di combinare i tre doni in un unico potere di bene puro.",
+              choices: [
+                { text: "Il Genio rivela il luogo del Cristallo", next: "crys_end_desert" }
+              ]
+            },
+            {
+              id: "crys_ocean",
+              text: "{name} viene portato dalle onde verso il Mare Incantato, dove l'acqua brilla di colori impossibili. La Regina delle Onde, una creatura bellissima fatta di perle e corallo, offre a {name} una perla magica che concede tre desideri. Ma {name}, saggio, chiede invece di conoscere il segreto più profondo del mare e della magia.",
+              choices: [
+                { text: "La Regina rivela il cammino verso il Cristallo", next: "crys_end_ocean" }
+              ]
+            },
+            {
+              id: "crys_end_forest",
+              text: "I tre draghi conducono {name} al cuore della foresta, dove il Cristallo Perduto riposa su un altare di legno antico. Quando {name} lo tocca, il Cristallo brilla e gli mostra il futuro: un mondo dove tutti vivono in armonia, dove la magia serve solo il bene. {name} diventa il Custode Eterno del Cristallo, protettore della magia per tutte le generazioni a venire.",
+              choices: []
+            },
+            {
+              id: "crys_end_desert",
+              text: "Il Genio crea un sentiero di sabbia dorata che conduce direttamente al Cristallo Perduto, nascosto in una piramide di cristallo puro. Quando {name} lo recupera, il deserto intero si trasforma in un giardino fiorito. {name} diventa il Grande Mago di tutti i regni, capace di trasformare il dolore in gioia.",
+              choices: []
+            },
+            {
+              id: "crys_end_ocean",
+              text: "Seguendo le indicazioni della Regina, {name} scopre il Cristallo in una grotta sottomarina, protetto da guardiani amichevoli. Il Cristallo, quando toccato, illumina tutto l'oceano di luce. {name} ritorna a casa come il più grande esploratore del mondo, capace di unire il cielo, la terra e il mare.",
+              choices: []
+            }
+          ]
+        },
+        {
+          title: "{name} e la Fortezza dei Giganti",
+          scenes: [
+            {
+              text: "Una mattina, {name} scopre che il cielo si è abbassato e una gigantesca fortezza di nuvole e cristallo galleggia sopra il villaggio. Una scala di luce magica scende dal cielo e una voce possente dice: 'Sono il Re dei Giganti Buoni. Invito il coraggioso {name} a visitare il nostro regno nel cielo. Vieni con i tuoi amici più cari per una avventura indimenticabile, o preferisci salire da solo per una prova di coraggio?'",
+              choices: [
+                { text: "Salire da solo verso la Fortezza Celeste", next: "giant_solo" },
+                { text: "Radunare i migliori amici e salire insieme", next: "giant_friends" }
+              ]
+            },
+            {
+              id: "giant_solo",
+              text: "{name} sale la scala di luce e arriva nella Fortezza dei Giganti, un posto magnifico dove tutto è enorme ma fatto con gentilezza. Il Re dei Giganti, alto quanto dieci case, accoglie {name} con un sorriso affettuoso. Dice: 'Vogliamo insegnarti il segreto dei giganti buoni: la forza vera non viene dai muscoli, ma dal cuore.' Il Re sfida {name} a tre prove di gentilezza e coraggio.",
+              choices: [
+                { text: "Accettare tutte e tre le prove", next: "giant_trials" }
+              ]
+            },
+            {
+              id: "giant_friends",
+              text: "{name} raduna i migliori amici e insieme salgono verso il cielo. La Fortezza dei Giganti li accoglie con celebrazioni magnifiche. Il Re dei Giganti proclama: 'Benvenuti, piccoli eroi! L'amicizia è la magia più potente. Vi insegnerò come il vostro legame può fare cose straordinarie.' I giganti e i bambini diventano amici, e insieme creano miracoli.",
+              choices: [
+                { text: "Lavorare insieme per una missione speciale", next: "giant_mission" }
+              ]
+            },
+            {
+              id: "giant_trials",
+              text: "{name} affronta le tre prove: la prima è salvare una piccola creatura intrappolata, la seconda è aiutare un gigante triste a ritrovare la gioia, la terza è proteggere un segreto importante anche quando è difficile. {name} supera tutte le prove con il cuore e la mente acuta. Il Re dichiara: '{name}, hai dimostrato di essere un vero eroe. Da oggi in poi, sei il nostro amico speciale e ambassatore tra il cielo e la terra.'",
+              choices: []
+            },
+            {
+              id: "giant_mission",
+              text: "Il Re dei Giganti rivela che c'è una zona del mondo dove la gente ha dimenticato come sorridere. Chiede agli amici di {name} di scendere sulla terra e, con l'aiuto della magia dei giganti, diffondere la gioia e il sorriso. Insieme, bambini e giganti creano uno spettacolo meraviglioso nei cieli, con arcobaleni che durano giorni e pioggia di stelle cadenti. Il mondo intero impara di nuovo a sorridere.",
+              choices: []
+            }
+          ]
+        }
+      ],
+      gentle: [
+        {
+          title: "{name} e la Rosa Incantata",
+          scenes: [
+            {
+              text: "In una giornata perfetta di primavera, {name} scopre un giardino nascosto dietro un velo di luce dorata, un luogo magico che nessuno aveva mai visto prima. Il giardino è pieno di fiori che cantano dolci melodie, di fontane che sussurrano segreti antichi e di creature gentili che volteggiano nell'aria come farfalle di luce. Nel centro del giardino, su un piedistallo di marmo bianco, cresce una rosa straordinaria - la Rosa Incantata - che brilla di una luce interna dorata e cambia colore con i sentimenti di chi la guarda: rosa per l'amore, azzurra per la calma, verde per la speranza. Una fatina minuscola con le ali iridescenti si avvicina a {name} e sussurra con una voce dolce come il miele: 'Questa Rosa Magica è molto speciale, {name}. Possiede il potere di esaudire un desiderio puro di cuore. Ma avvertenza: il desiderio che farai deve venire dal più profondo del tuo amore per il mondo.'",
+              choices: [
+                { text: "Fare un desiderio bellissimo e puro", next: "gentle_wish" },
+                { text: "Prendersi cura della rosa ogni giorno", next: "gentle_care" }
+              ]
+            },
+            {
+              id: "gentle_wish",
+              text: "{name} chiude gli occhi e pensa profondamente a ciò che desidera veramente. Dopo un lungo momento, pensa a tutte le persone sole del mondo, ai bambini che soffrono, agli anziani che sentono l'abbandono. Apre il cuore completamente e esprime un desiderio bellissimo: 'Voglio che tutti nel mondo, da questo momento in avanti, si sentano amati, compresi e parte di una grande famiglia. Voglio che ogni cuore solitario riceva un abbraccio, che ogni lacrima sia seguita da un sorriso, e che l'amore sia il linguaggio che tutti parlano.' La rosa esplode in mille colori magici, brillando come un sole in miniatura. Una brezza dolce si diffonde in tutto il mondo, invisibile ma potente. Nelle case, negli ospedali, nelle strade, le persone improvvisamente sentono di essere amate. Genitori abbracciano i figli con più forza, vicini aiutano i vicini, estranei diventano amici. Il desiderio di {name} si diffonde come una brezza magica di puro amore, trasformando il mondo intero.",
+              choices: []
+            },
+            {
+              id: "gentle_care",
+              text: "{name} decide di prendersi cura della rosa ogni giorno, visitandola al sorgere del sole. Ogni mattina, canta dolcemente alla rosa, le racconta le storie della sua giornata, condivide i suoi segreti e i suoi sogni. La rosa cresce sempre più bella, sempre più luminosa, trasformandosi in qualcosa di magnifico. Man mano che {name} le dedica amore e attenzione, il giardino attorno cresce, diventando il luogo più meraviglioso del mondo intero. I fiori iniziano a guarire le persone che li visitano - il malato diventa sano, il triste diventa felice, il perso trova la strada. Presto, la notizia del giardino magico si diffonde per il mondo, e persone da ogni parte della terra vengono a visitarlo. {name} diventa il guardiano del giardino, e insieme alla rosa, crea un'oasi di amore e guarigione per l'intera umanità. Ogni giorno è un'avventura di gentilezza e miracoli.",
+              choices: []
+            }
+          ]
+        }
+      ],
+      discovery: [
+        {
+          title: "{name} e il Tesoro Nascosto",
+          scenes: [
+            {
+              text: "{name} sta passeggiando in una foresta antica quando trova una mappa misteriosa nascosta dentro un vaso di terracotta. La mappa è disegnata su pergamena vecchia, con simboli magici brillanti che si illuminano al tocco di {name}. Una grande X rossa segna il punto del tesoro, circondata da scritte in una lingua segreta che solo {name} riesce a leggere. La mappa mostra tre sentieri completamente diversi che portano al medesimo tesoro: uno serpeggia attraverso un bosco incantato pieno di creature magiche e enigmi antichi, uno sale vertiginosamente sulla montagna più alta del mondo dove vivono i giganti buoni e dove le nuvole si possono toccare, e uno scende verso l'oceano infinito dove abitano i re dei mari e le creature abissali più magnifiche. {name} sente il cuore battere forte sapendo che qualcuno, da un luogo lontano nel tempo, ha voluto che fosse proprio lui/lei a trovare questo tesoro straordinario.",
+              choices: [
+                { text: "Seguire il Sentiero del Bosco Incantato", next: "disc_forest" },
+                { text: "Affrontare la Scalata della Montagna Gigante", next: "disc_mountain" },
+                { text: "Navigare verso il Regno Sottomarino dell'Oceano", next: "disc_ocean" }
+              ]
+            },
+            {
+              id: "disc_forest",
+              text: "{name} entra nel bosco incantato, dove gli alberi millenari si curvano a salutarlo e il muschio brilla di una luce verde soffusa. Lungo il sentiero, incontra creature meravigliose: una civetta parlante che raconta storie di mondi lontani, una comunità di gnomi burloni che giocano a indovinelli, un cervo d'oro la cui coda è fatta di stelle cadute, e una vecchia strega buona che vive in una casa-fungo. Ognuna di queste creature lo guida più avanti nel bosco, raccontandogli parti della vera storia del tesoro. Scoprono insieme che il tesoro non è oro o pietre preziose, ma la consapevolezza di scoprire il valore dentro di sé. Quando finalmente {name} raggiunge il centro del bosco, trova un bellissimo albero d'argento con un scatola dorata appesa ai rami.",
+              choices: [
+                { text: "Aprire la scatola dorata", next: "disc_forest_open" }
+              ]
+            },
+            {
+              id: "disc_mountain",
+              text: "{name} comincia a scalare la montagna più alta del mondo, una vetta che tocca le stelle. La salita è ardua ma affascinante: incontra giganti buoni che vivono in caverne di cristallo, che gli insegnano saggi insegnamenti sulla vita e sul coraggio, attraversa ponti di ghiaccio che brillano come diamanti, scopre sorgenti di acqua magica che guarisce tutte le ferite. Man mano che sale, l'aria diventa sempre più chiara e pura. Incontra l'Aquila Reale degli Antichi, una creatura sempiterna che lo trasporta sulle sue ali immense fino quasi alla vetta. Quando finalmente raggiunge il picco, vede il mondo intero sotto di sé - oceani, foreste, città - tutto bellissimo e interconnesso. In mezzo ai ghiacci eterni, trova una caverna nascosta che contiene un cristallo magico che brilla di luce pura.",
+              choices: [
+                { text: "Prendere il cristallo magico", next: "disc_mountain_end" }
+              ]
+            },
+            {
+              id: "disc_ocean",
+              text: "{name} costruisce una nave magica seguendo i disegni sulla mappa e naviga attraverso l'oceano infinito. Durante il viaggio, attraversa isole sconosciute piene di creature fantastiche: sirene che cantano canzoni di un mondo sommerso, delfini intelligenti che lo guidano attraverso tempeste, balene antiche che raccontano la storia delle maree. Scende nei mari più profondi in una bolla di aria magica, esplorando città sommerse di corallo e cristallo, incontrando il Re dei Mari - una creatura maestosa e sapiente con una corona di perle - che gli permette di raggiungere l'isola incantata al centro dell'oceano. L'isola è coperta di vegetazione impossibile, piante che brillano di luce propria, fiori che cantano canzoni dolcissime, e al centro sorge una fontana meravigliosa.",
+              choices: [
+                { text: "Raccogliere le gemme dalla fontana", next: "disc_ocean_end" }
+              ]
+            },
+            {
+              id: "disc_forest_open",
+              text: "La scatola dorata emana una luce calda e accogliente. Quando {name} l'apre, non trova monete o gioielli, ma semi magici straordinari, ognuno brillante di una luce diversa. La vecchia strega spiega che questi semi sono i semi del Bene, capaci di far crescere gioia, compassione e bellezza ovunque vengano piantati. {name} ritorna a casa e pianta i semi in giro per il mondo - nel bosco crescono fiori che guariscono, nei deserti crescono oasi di acqua fresca, nei cuori duri crescono sentimenti dolci. Il bosco diventa ancora più bello, e le creature lo ringraziano ogni giorno.",
+              choices: []
+            },
+            {
+              id: "disc_mountain_end",
+              text: "Il cristallo magico che {name} ha trovato è antico e potentissimo - il Cristallo della Saggezza Eterna. Contiene tutta la conoscenza del passato e del futuro. {name} lo porta nel suo luogo di origine e lo posiziona dove tutti possono vederlo. Questo cristallo magico illumina il cielo notturno con colori impossibili, e chiunque guarda verso di esso riceve ispirazione e comprensione. {name} diventa il guardiano di una magia antica e bellissima, e il cristallo guida il mondo verso un futuro di pace e saggezza.",
+              choices: []
+            },
+            {
+              id: "disc_ocean_end",
+              text: "Le gemme raccolte dalla fontana isola non sono pietre preziose ordinarie, ma frammenti di stelle cadute dal cielo. Quando {name} ritorna con esse, le gemme brillano e si moltiplicano, creando un ponte magico che colleghi il mondo umano, il mondo marino, il cielo stellato e tutte le dimensioni della fantasia. {name} diventa l'esploratore più fortunato di tutti i tempi, e il suo ponte magico permette a tutti i popoli di conoscersi e amarsi. Il mondo diventa un'unica grande famiglia.",
+              choices: []
+            }
+          ]
+        }
+      ],
+      fantasy: [
+        {
+          title: "{name} nel Regno della Fantasia",
+          scenes: [
+            {
+              text: "{name} scopre un portale magico nascosto dietro un arbusto di rose nel giardino di casa. Il portale brilla di colori dell'arcobaleno e irradia un calore accogliente. Con il cuore che batte veloce per l'eccitazione, {name} attraversa il portale e si ritrova in un regno straordinario, un luogo dove le leggi della fisica sono diverse e l'impossibile diventa possibile. Il cielo è diviso in mille sfumature di blu, rosa, verde e viola. Le nuvole fluttuano a portata di mano e cambiano forma diventando castelli, draghi amichevoli e balletti di farfalle giganti. Gli unicorni pascolano in prati dove l'erba brilla di rugiada magica, le fenici volano disegnando scie di fuoco che non brucia, gli spiriti dell'aria danzano tra i rami degli alberi antichi. Un saggio incantatore con barba di argento e occhi che brillano di stelle lo accoglie: 'Benvenuto, {name}! Siamo stati in attesa del tuo arrivo. Tu sei uno dei pochi mortali dotati del dono di vedere il nostro Regno. Cosa desideri apprendere in questo luogo di magia infinita?'",
+              choices: [
+                { text: "Imparare l'antica arte della Magia Pura", next: "fantasy_magic" },
+                { text: "Esplorare ogni angolo del Regno Magico", next: "fantasy_explore" }
+              ]
+            },
+            {
+              id: "fantasy_magic",
+              text: "{name} viene portato in una torre di cristallo che tocca le nuvole, la Torre dei Mille Incantesimi. Lo stregone antico insegna a {name} i segreti della magia del mondo: come armonizzare la propria energia con quella dell'universo, come pronunciare parole di potere che fanno vibrare la realtà stessa, come visualizzare il bene e trasformarlo in realtà. {name} scopre di avere un dono naturale straordinario - possiede il potere di creare cose bellissime semplicemente con il pensiero. Con il primo incantesimo, {name} crea farfalle di luce pura che volano intorno con grazia infinita, ognuna portando gioia a chi le vede. Con il secondo incantesimo, fa fiorire fiori impossibili che cantano canzoni d'amore eterno. Con il terzo incantesimo, trasforma la stessa aria intorno a sé in uno spettacolo di bellezza e magia. Lo stregone sorride e dice: 'Hai scoperto il segreto vero della magia, {name}: non è il potere di controllare il mondo, ma il potere di renderlo più bello.'",
+              choices: [
+                { text: "Usare la magia per aiutare chiunque soffre", next: "fantasy_magic_end" }
+              ]
+            },
+            {
+              id: "fantasy_explore",
+              text: "{name} percorre il Regno della Fantasia in un viaggio indimenticabile. Vola su un unicorno dalle ali di seta attraverso le nuvole colorate, scoprendo castelli di cristallo che riflettono i sogni, foreste che brillano di una luce interna dolce, oceani di stelle liquide dove nuotano pesci di luce. Incontra la Regina dei Sogni, una creatura suprema che tessuta con raggi di luna, che gli racconta la storia del regno e come i sogni dei bambini del mondo mortale creano tutta questa magia. Visita il Palazzo dell'Aurora dove vivono gli spiriti della nuova luce, il Giardino dell'Eternità dove crescono fiori che non appassiscono mai, il Fiume dell'Armonia dove scorre acqua che guarisce qualsiasi pena. Con ogni luogo visitato, il cuore di {name} si espande e comprende profondamente la bellezza infinita dell'universo.",
+              choices: [
+                { text: "Decidere di vivere nel Regno Magico", next: "fantasy_explore_end" }
+              ]
+            },
+            {
+              id: "fantasy_magic_end",
+              text: "{name} usa i poteri magici appena imparati per aiutare tutti gli abitanti del Regno della Fantasia che soffrono. Guarisce le ferite dei draghi feriti, ridona la gioia ai fiori appassiti, libera i prigionieri dell'oscurità, insegna ai bambini dei mondi lontani i segreti della felicità. Diventa il mago più gentile e amato del regno, e tutti lo cercano per ricevere conforto e guarigione. La sua reputazione si diffonde attraverso tutte le dimensioni. {name} scopre che quando usi la magia per l'amore, essa diventa ancora più potente. Vive avventure meravigliose per sempre, e il suo nome diventa sinonimo di gentilezza e miracoli.",
+              choices: []
+            },
+            {
+              id: "fantasy_explore_end",
+              text: "{name} scopre una verità meravigliosa durante il viaggio: il Regno della Fantasia è stato creato per lui/lei da forze magiche antiche e dall'amore dei saggi delle dimensioni. Ogni fiore, ogni creatura, ogni luogo è stato costruito con pensieri puri affinché {name} potesse scoprire la sua vera natura magica. Diventa il Principe o la Principessa del Regno Incantato, il custode della magia universale. Non è una corona di potere, ma di responsabilità amorevole. {name} vive avventure meravigliose per l'eternità, conoscendo creature impossibili, scoprendo segreti dell'universo, e trasformando i sogni in realtà. E ogni volta che un bambino nel mondo mortale ha un bel sogno, quel sogno passa attraverso il cuore di {name}, che lo arricchisce di magia prima di mandarlo nel mondo.",
+              choices: []
+            }
+          ]
+        }
+      ]
+    };
+
+    let currentStory = null;
+    let currentScene = null;
+    let storyHistory = [];
+    let allStories = [];
+    let selectedChildName = "";
+    let selectedStoryType = "";
+
+    // Initialize Element SDK
+    const defaultConfig = {
+      app_title: "Le Fiabe del Mio Bambino",
+      welcome_message: "Crea favole magiche per il tuo bambino"
+    };
+
+    let config = { ...defaultConfig };
+
+    // Initialize Data SDK
+    const dataHandler = {
+      onDataChanged(data) {
+        allStories = data;
+        updateCollectionUI();
+      }
+    };
+
+    async function initializeApp() {
+      // Initialize Element SDK
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = newConfig;
+          document.getElementById('home-title').textContent = config.app_title || defaultConfig.app_title;
+          document.getElementById('welcome-message').textContent = config.welcome_message || defaultConfig.welcome_message;
+        },
+        mapToCapabilities: () => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: () => new Map([
+          ['app_title', config.app_title || defaultConfig.app_title],
+          ['welcome_message', config.welcome_message || defaultConfig.welcome_message]
+        ])
+      });
+
+
+      // Initialize Data SDK
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        console.error('Failed to initialize data SDK');
+      }
+
+      // Set up event listeners
+      document.getElementById('home-create-btn').addEventListener('click', goToSetup);
+      document.getElementById('setup-back-btn').addEventListener('click', goHome);
+      document.getElementById('setup-create-btn').addEventListener('click', createStory);
+      document.getElementById('story-back-btn').addEventListener('click', goBack);
+      document.getElementById('story-prev-scene').addEventListener('click', goToPreviousScene);
+      document.getElementById('story-next-scene').addEventListener('click', goToNextScene);
+      document.getElementById('story-home-btn').addEventListener('click', goHome);
+      document.getElementById('collection-home-btn').addEventListener('click', goHome);
+
+      // Story type buttons
+      document.querySelectorAll('.story-type-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.story-type-btn').forEach(b => {
+            b.classList.remove('ring-2', 'ring-white', 'bg-opacity-50');
+          });
+          e.target.classList.add('ring-2', 'ring-white', 'bg-opacity-50');
+          selectedStoryType = e.target.dataset.type;
+        });
+      });
+
+      // Collection button
+      const collectionBtn = document.createElement('button');
+      collectionBtn.className = 'fixed bottom-6 right-6 p-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full shadow-lg hover:shadow-xl z-50 transition-all hover:scale-110';
+      collectionBtn.innerHTML = '<i data-lucide="book-open" style="width: 24px; height: 24px;"></i>';
+      collectionBtn.addEventListener('click', viewCollection);
+      document.getElementById('app').appendChild(collectionBtn);
+      
+      lucide.createIcons();
+    }
+
+    function goToSetup() {
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-setup').classList.remove('hidden');
+      document.getElementById('setup-child-name').value = '';
+      selectedStoryType = '';
+      document.querySelectorAll('.story-type-btn').forEach(b => {
+        b.classList.remove('ring-2', 'ring-white', 'bg-opacity-50');
+      });
+    }
+
+    function createStory() {
+      selectedChildName = document.getElementById('setup-child-name').value.trim();
+      const errorDiv = document.getElementById('setup-error');
+
+      if (!selectedChildName) {
+        errorDiv.textContent = 'Per favore, inserisci il nome del bambino';
+        errorDiv.classList.remove('hidden');
+        return;
+      }
+
+      if (!selectedStoryType) {
+        errorDiv.textContent = 'Per favore, scegli un tipo di avventura';
+        errorDiv.classList.remove('hidden');
+        return;
+      }
+
+      errorDiv.classList.add('hidden');
+
+      // Get random story from selected type
+      const stories = storyTemplates[selectedStoryType];
+      currentStory = JSON.parse(JSON.stringify(stories[Math.floor(Math.random() * stories.length)]));
+      
+      // Replace placeholders with child name
+      replaceChildName(currentStory, selectedChildName);
+      
+      currentScene = currentStory.scenes[0];
+      storyHistory = [];
+      displayStory();
+    }
+
+    function replaceChildName(obj, name) {
+      if (typeof obj === 'string') {
+        return obj.replace(/{name}/g, name);
+      }
+      if (Array.isArray(obj)) {
+        obj.forEach(item => replaceChildName(item, name));
+      } else if (typeof obj === 'object') {
+        for (let key in obj) {
+          if (typeof obj[key] === 'string') {
+            obj[key] = obj[key].replace(/{name}/g, name);
+          } else {
+            replaceChildName(obj[key], name);
+          }
+        }
+      }
+      return obj;
+    }
+
+    function displayStory() {
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('screen-collection').classList.add('hidden');
+      document.getElementById('screen-story').classList.remove('hidden');
+
+      document.getElementById('story-child-name').textContent = selectedChildName;
+      document.getElementById('story-title').textContent = currentStory.title;
+      
+      // Display story text with typewriter effect
+      const storyText = document.getElementById('story-text');
+      storyText.innerHTML = '';
+      currentScene.text.split(' ').forEach((word, index) => {
+        const span = document.createElement('span');
+        span.className = 'story-word';
+        span.textContent = word + ' ';
+        span.style.animationDelay = `${index * 0.04}s`;
+        storyText.appendChild(span);
+      });
+
+      // Display choices
+      const choicesContainer = document.getElementById('choices-container');
+      choicesContainer.innerHTML = '';
+
+      if (currentScene.choices && currentScene.choices.length > 0) {
+        currentScene.choices.forEach((choice, index) => {
+          const button = document.createElement('button');
+          button.className = 'choice-button px-6 py-4 bg-gradient-to-r from-purple-400 to-pink-400 hover:from-purple-500 hover:to-pink-500 text-white font-semibold rounded-lg shadow-lg';
+          button.textContent = choice.text;
+          button.style.animationDelay = `${0.6 + index * 0.15}s`;
+          button.classList.add('anim-fadeUp');
+          button.addEventListener('click', () => makeChoice(choice));
+          choicesContainer.appendChild(button);
+        });
+      } else {
+        // Story end - show save button
+        const saveButton = document.createElement('button');
+        saveButton.className = 'choice-button px-6 py-4 bg-gradient-to-r from-yellow-300 to-orange-300 hover:from-yellow-400 hover:to-orange-400 text-purple-900 font-semibold rounded-lg shadow-lg';
+        saveButton.textContent = '💾 Salva questa Fiaba';
+        saveButton.addEventListener('click', saveStory);
+        choicesContainer.appendChild(saveButton);
+      }
+
+      lucide.createIcons();
+    }
+
+    function makeChoice(choice) {
+      const nextSceneId = choice.next;
+      const nextScene = currentStory.scenes.find(s => s.id === nextSceneId);
+
+      if (nextScene) {
+        currentScene = nextScene;
+        storyHistory.push(currentScene);
+        displayStory();
+      }
+    }
+
+    async function saveStory() {
+      if (currentRecordCount >= 999) {
+        showNotification('⚠️ Limite raggiunto: 999 fiabe salvate');
+        return;
+      }
+
+      const storyData = {
+        child_name: selectedChildName,
+        story_title: currentStory.title,
+        story_content: currentScene.text,
+        story_type: selectedStoryType,
+        created_at: new Date().toISOString()
+      };
+
+      document.getElementById('setup-create-btn').disabled = true;
+
+      const result = await window.dataSdk.create(storyData);
+      document.getElementById('setup-create-btn').disabled = false;
+
+      if (result.isOk) {
+        showNotification('✨ Fiaba salvata magicamente! ✨');
+        setTimeout(goHome, 2000);
+      } else {
+        showNotification('❌ Errore nel salvataggio');
+      }
+    }
+
+    let currentRecordCount = 0;
+
+    function goBack() {
+      if (storyHistory.length > 0) {
+        storyHistory.pop();
+        if (storyHistory.length > 0) {
+          currentScene = storyHistory[storyHistory.length - 1];
+        } else {
+          currentScene = currentStory.scenes[0];
+        }
+        displayStory();
+      }
+    }
+
+    function goToPreviousScene() {
+      const currentIndex = currentStory.scenes.indexOf(currentScene);
+      if (currentIndex > 0) {
+        currentScene = currentStory.scenes[currentIndex - 1];
+        storyHistory = currentStory.scenes.slice(0, currentIndex);
+        displayStory();
+      }
+    }
+
+    function goToNextScene() {
+      const currentIndex = currentStory.scenes.indexOf(currentScene);
+      if (currentIndex < currentStory.scenes.length - 1) {
+        currentScene = currentStory.scenes[currentIndex + 1];
+        storyHistory = currentStory.scenes.slice(0, currentIndex + 1);
+        displayStory();
+      }
+    }
+
+    function goHome() {
+      document.getElementById('screen-home').classList.remove('hidden');
+      document.getElementById('screen-story').classList.add('hidden');
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('screen-collection').classList.add('hidden');
+      currentStory = null;
+      currentScene = null;
+      storyHistory = [];
+    }
+
+    function viewCollection() {
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-story').classList.add('hidden');
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('screen-collection').classList.remove('hidden');
+      currentRecordCount = allStories.length;
+      updateCollectionUI();
+    }
+
+    function updateCollectionUI() {
+      const grid = document.getElementById('collection-grid');
+      const empty = document.getElementById('collection-empty');
+
+      if (allStories.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = '';
+
+        allStories.forEach(story => {
+          const card = document.createElement('div');
+          card.className = 'bg-gradient-to-br from-purple-300 via-pink-200 to-purple-300 rounded-xl p-6 shadow-lg border-4 border-purple-400 border-opacity-50 hover:shadow-xl transition-all hover:scale-105 cursor-pointer';
+          card.style.cursor = 'pointer';
+          
+          const createdDate = new Date(story.created_at).toLocaleDateString('it-IT', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+          
+          card.innerHTML = `
+            <div class="flex items-center gap-3 mb-3">
+              <span class="text-3xl">👶</span>
+              <h3 class="font-display text-xl font-bold text-purple-800">${story.child_name}</h3>
+            </div>
+            <h4 class="font-display text-lg font-semibold text-purple-700 mb-3">${story.story_title}</h4>
+            <p class="text-purple-800 text-sm mb-3 line-clamp-3">${story.story_content}</p>
+            <p class="text-purple-600 text-xs">📅 ${createdDate}</p>
+          `;
+          
+          card.addEventListener('click', () => readSavedStory(story));
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    function showNotification(message) {
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-6 right-6 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-4 rounded-lg shadow-lg font-semibold anim-slideIn z-50';
+      notification.textContent = message;
+      document.body.appendChild(notification);
+
+      setTimeout(() => {
+        notification.remove();
+      }, 3000);
+    }
+
+    function readSavedStory(story) {
+      // Recreate the story from saved data for reading
+      selectedChildName = story.child_name;
+      selectedStoryType = story.story_type;
+      
+      // Load the original story template
+      const stories = storyTemplates[selectedStoryType];
+      currentStory = JSON.parse(JSON.stringify(stories[0]));
+      replaceChildName(currentStory, selectedChildName);
+      
+      currentScene = currentStory.scenes[0];
+      storyHistory = [];
+      
+      document.getElementById('screen-collection').classList.add('hidden');
+      displayStory();
+    }
+
+    // Initialize app when ready
+    initializeApp();
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a00b56a0696e3825',t:'MTc3OTYxNTYyMQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
